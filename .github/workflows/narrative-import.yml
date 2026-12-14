@@ -63,3 +63,9 @@ jobs:
             --source-root Script-Writer \
             --output "$RUNNER_TEMP/imported_role.cpp"
           c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -I include -fsyntax-only "$RUNNER_TEMP/imported_role.cpp"
+      - name: Build Game-Chatbot C++20 project
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+      - name: Run Game-Chatbot tests
+        run: ctest --test-dir build --output-on-failure
