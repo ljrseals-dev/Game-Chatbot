@@ -31,6 +31,18 @@ jobs:
           -s schemas/narrative-interchange-v1.strict.schema.json
           -r schemas/narrative-interchange-v1.schema.json
           -d tests/fixtures/narrative-interchange/valid-role.json
+      - name: Validate plot card fixture
+        run: >-
+          npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false
+          -s schemas/narrative-interchange-v1.strict.schema.json
+          -r schemas/narrative-interchange-v1.schema.json
+          -d tests/fixtures/narrative-interchange/valid-plot.json
+      - name: Validate enemy card fixture
+        run: >-
+          npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false
+          -s schemas/narrative-interchange-v1.strict.schema.json
+          -r schemas/narrative-interchange-v1.schema.json
+          -d tests/fixtures/narrative-interchange/valid-enemy.json
       - name: Validate human-approved fixture
         run: >-
           npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false
