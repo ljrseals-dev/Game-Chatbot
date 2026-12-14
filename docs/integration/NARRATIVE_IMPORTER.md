@@ -34,8 +34,19 @@ namespace narrative_generated {
 }
 ```
 
-Compile the generated translation unit into the target and call
-`narrative_generated::add_to(engine)`. It adds one role or enemy card, or sets one plot card.
+Link it into the existing CLI without adding a runtime JSON or Python dependency:
+
+```bash
+cmake -S . -B build \
+  -DNARRATIVE_IMPORTED_SOURCE=/absolute/path/to/bwh_protagonist.cpp
+cmake --build build --parallel
+./build/narrative-cli --list-imported
+```
+
+The CLI's `--list-imported` path constructs a fresh `NarrativeEngine`, calls
+`narrative_generated::add_to(engine)`, and reports the imported artifact metadata and typed
+card counts. It is a content-inspection path; it does not run a full title report from a
+single card. The generated function adds one role or enemy card, or sets one plot card.
 Duplicate role/enemy IDs fail. The importer does not apply canon deltas; canon remains a
 separate human-reviewed operation.
 
