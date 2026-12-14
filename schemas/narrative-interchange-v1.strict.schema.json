@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ljrseals-dev/Game-Chatbot/blob/main/schemas/narrative-interchange-v1.strict.schema.json",
+  "title": "Narrative Interchange v1 — strict envelope/card binding",
+  "description": "Strict profile layered over the v1 base schema. Enforces envelope/payload discriminator agreement and exact C++ RoleFunction spellings.",
+  "allOf": [
+    {
+      "$ref": "./narrative-interchange-v1.schema.json"
+    },
+    {
+      "if": {
+        "properties": {
+          "artifact_type": {
+            "const": "role_card"
+          }
+        },
+        "required": [
+          "artifact_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "properties": {
+              "function": {
+                "enum": [
+                  "Protagonist",
+                  "Antagonist",
+                  "Rival",
+                  "Ally",
+                  "Handler",
+                  "ObstaclePerson",
+                  "WorldVoice"
+                ]
+              }
+            },
+            "required": [
+              "function"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "artifact_type": {
+            "const": "plot_card"
+          }
+        },
+        "required": [
+          "artifact_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "five_rungs",
+              "setpiece_ladder",
+              "themes"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "artifact_type": {
+            "const": "enemy_card"
+          }
+        },
+        "required": [
+          "artifact_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "lesson",
+              "telegraph",
+              "counter",
+              "failure_mode"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
