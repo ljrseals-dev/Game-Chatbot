@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "bwh.enemy.fixture",
+  "title": "Enemy fixture",
+  "source": {
+    "repository": "ljrseals-dev/Script-Writer",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "path": "fixtures/card.json",
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "review": {
+    "status": "draft"
+  },
+  "artifact_type": "enemy_card",
+  "payload": {
+    "id": "ash-warden",
+    "name": "Ash Warden",
+    "family": "sentinel",
+    "lesson": "Read the wind-up before committing.",
+    "verb": "sweeps",
+    "telegraph": "Raises its blade over the right shoulder.",
+    "counter": "Evade outside the arc, then punish recovery.",
+    "failure_mode": "A mistimed dodge is caught by the sweep."
+  }
+}
