@@ -30,6 +30,9 @@ jobs:
           python-version: "3.12"
       - name: Run importer unit tests
         run: python -m unittest discover -s tests -p "test_import_narrative.py" -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Checkout Script-Writer exporter branch
         uses: actions/checkout@v4
         with:
@@ -47,6 +50,12 @@ jobs:
             --approved-by "Narrative CI Operator" \
             --confirm-human-approval \
             --out "$RUNNER_TEMP/approved-role-envelope.json"
+      - name: Validate actual exported envelope against strict schema
+        run: >-
+          npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false
+          -s schemas/narrative-interchange-v1.strict.schema.json
+          -r schemas/narrative-interchange-v1.schema.json
+          -d "$RUNNER_TEMP/approved-role-envelope.json"
       - name: Import and compile generated C++ card
         run: |
           python tools/import_narrative.py \
