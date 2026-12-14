@@ -62,10 +62,11 @@ jobs:
             --input "$RUNNER_TEMP/approved-role-envelope.json" \
             --source-root Script-Writer \
             --output "$RUNNER_TEMP/imported_role.cpp"
-          c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -I include -fsyntax-only "$RUNNER_TEMP/imported_role.cpp"
-      - name: Build Game-Chatbot C++20 project
+      - name: Build Game-Chatbot with imported artifact linked
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DNARRATIVE_IMPORTED_SOURCE="$RUNNER_TEMP/imported_role.cpp"
           cmake --build build --parallel
+      - name: Confirm CLI loads the imported typed card
+        run: ./build/narrative-cli --list-imported
       - name: Run Game-Chatbot tests
         run: ctest --test-dir build --output-on-failure
