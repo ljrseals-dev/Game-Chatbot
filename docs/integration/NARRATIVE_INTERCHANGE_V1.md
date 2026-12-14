@@ -52,10 +52,14 @@ Every interchange document contains:
 - Automatic approval.
 - Runtime LLM integration.
 - Cross-platform bit-identical output claims.
-- A Script-Writer adapter, Game-Chatbot importer, CLI command, or engine loader. Those are subsequent implementation gates.
+- A Script-Writer writing-room UI integration or automatic prose-to-card extraction. Structured card JSON remains an explicit writer-authored input.
 
 ## Validation status
 
 The base schema is retained for compatibility. Consumers must validate against `schemas/narrative-interchange-v1.strict.schema.json`, which layers on exact envelope-to-payload binding and the C++ `RoleFunction` spellings (`ObstaclePerson`, `WorldVoice`). The base schema alone does not enforce that the envelope discriminator matches the payload type.
 
-Initial fixtures are under `tests/fixtures/narrative-interchange/`: one valid role card, one invalid role-function spelling, and one envelope/payload mismatch. GitHub Actions now runs Ajv against the strict profile. The role-card positive/draft/approved cases and negative role-function, envelope/payload mismatch, and malformed approval-timestamp cases are covered. Positive fixtures now cover role, plot, and enemy cards. Negative fixtures cover invalid role-function spelling, envelope/payload mismatch, and malformed approval timestamp. Importer tests and end-to-end Script-Writer export remain outstanding.
+Fixtures are under `tests/fixtures/narrative-interchange/`. GitHub Actions run Ajv against the strict profile. Positive fixtures cover role, plot, enemy, and human-approved role cards. Negative fixtures cover invalid role-function spelling, envelope/payload mismatch, and malformed approval timestamp.
+
+A build-time importer now exists at `tools/import_narrative.py`. It accepts only approved v1 artifacts, verifies the exact Script-Writer Git blob against its SHA-256, rejects unknown fields, and emits ordinary C++20 source that constructs the existing typed card structures. It does not alter canon or add a runtime dependency. `tests/test_import_narrative.py` and `.github/workflows/narrative-import.yml` cover the importer and compile a generated role-card translation unit. These new importer checks are pending their first CI run.
+
+The Script-Writer exporter is being developed separately in [Script-Writer PR #12](https://github.com/ljrseals-dev/Script-Writer/pull/12). It requires an approved MUSE-GM session, a separate explicit CLI approval, and a committed source payload. End-to-end export/import is not yet verified.
