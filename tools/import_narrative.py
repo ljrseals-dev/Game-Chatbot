@@ -48,6 +48,12 @@ def _object(value: Any, where: str) -> dict[str, Any]:
     return value
 
 
+def _only_keys(value: dict[str, Any], allowed: set[str], where: str) -> None:
+    unknown = sorted(set(value) - allowed)
+    if unknown:
+        raise ImportError(f"{where} contains unknown fields: {unknown}")
+
+
 def _cpp_string(value: str) -> str:
     # A raw string literal preserves UTF-8 and avoids JSON/C++ escape mismatches.
     delimiter = "bwh"
@@ -90,6 +96,10 @@ def _verify_source(source: dict[str, Any], source_root: Path) -> None:
 
 def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
     if kind == "role_card":
+        _only_keys(payload, {"id", "name", "epithet", "function", "want", "need", "wound",
+                    "lie", "verb", "cost", "arc", "mechanical_expression", "voice",
+                    "relationships", "visual_signature", "audio_signature", "canon_locks",
+                    "contradiction_log"}, "role_card.payload")
         required = ("id", "name", "function", "want", "need", "wound", "lie", "verb",
                     "cost", "arc", "mechanical_expression")
         for key in required:
@@ -101,6 +111,9 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
         arc = _object(payload["arc"], "role_card.payload.arc")
         for key in ("start_state", "turning_state", "end_state"):
             _string(arc.get(key), f"role_card.payload.arc.{key}", required=True)
+        for key in ("epithet", "audio_signature"):
+            if key in payload:
+                _string(payload[key], f"role_card.payload.{key}")
         if "visual_signature" in payload:
             _strings(payload["visual_signature"], "role_card.payload.visual_signature", 3)
         if "canon_locks" in payload:
@@ -118,6 +131,9 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
                 _string(k, "relationship key", required=True)
                 _string(v, "relationship value")
     elif kind == "plot_card":
+        _only_keys(payload, {"title", "logline", "tone_adjectives", "forbidden_tone",
+                    "five_rungs", "loop_rule", "setpiece_ladder", "revelation_schedule",
+                    "themes", "ending_contract", "canon_hooks"}, "plot_card.payload")
         for key in ("title", "logline", "forbidden_tone", "loop_rule",
                     "revelation_schedule", "ending_contract"):
             _string(payload.get(key), f"plot_card.payload.{key}", required=True)
@@ -134,6 +150,10 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
         if "canon_hooks" in payload:
             _strings(payload["canon_hooks"], "canon_hooks")
     else:
+        _only_keys(payload, {"id", "name", "family", "lesson", "verb", "telegraph",
+                    "counter", "failure_mode", "escalation_tiers", "combo_partners",
+                    "fair_play", "silhouette", "palette", "audio_cue", "lore_line",
+                    "canon_locks"}, "enemy_card.payload")
         for key in ("id", "name", "lesson", "telegraph", "counter", "failure_mode"):
             _string(payload.get(key), f"enemy_card.payload.{key}", required=True)
         for key in ("family", "verb", "escalation_tiers", "silhouette", "palette",
@@ -221,7 +241,13 @@ def generate_cpp(envelope: dict[str, Any], source_root: Path) -> str:
     kind = envelope.get("artifact_type")
     if kind not in CARD_TYPES:
         raise ImportError("unsupported artifact_type")
+    _only_keys(envelope, {"schema_version", "artifact_id", "artifact_type", "title",
+                "source", "review", "canon", "payload"}, "envelope")
     review = _object(envelope.get("review"), "review")
+    _only_keys(review, {"status", "approved_by", "approved_at_utc", "approval_method",
+                "review_notes"}, "review")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", str(envelope.get("artifact_id", ""))):
+        raise ImportError("artifact_id has invalid syntax")
     if review.get("status") != "approved":
         raise ImportError("only human-approved artifacts may be imported")
     for key in ("approved_by", "approved_at_utc"):
@@ -229,6 +255,7 @@ def generate_cpp(envelope: dict[str, Any], source_root: Path) -> str:
     if review.get("approval_method") != "human_application_action":
         raise ImportError("approval_method must be human_application_action")
     source = _object(envelope.get("source"), "source")
+    _only_keys(source, {"repository", "commit", "path", "sha256", "source_artifact_id"}, "source")
     _verify_source(source, source_root)
     payload = _object(envelope.get("payload"), "payload")
     _validate_payload(kind, payload)
