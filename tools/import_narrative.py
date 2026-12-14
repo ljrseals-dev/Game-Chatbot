@@ -77,6 +77,8 @@ def _verify_source(source: dict[str, Any], source_root: Path) -> None:
         raise ImportError("source.commit must be a full lowercase Git SHA-1")
     if not re.fullmatch(r"[0-9a-f]{64}", expected):
         raise ImportError("source.sha256 must be a lowercase SHA-256")
+    if "source_artifact_id" in source:
+        _string(source["source_artifact_id"], "source.source_artifact_id", required=True)
     rel = Path(path)
     if rel.is_absolute() or ".." in rel.parts:
         raise ImportError("source.path must be repository-relative and cannot traverse")
@@ -112,6 +114,7 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
         if payload["function"] not in ROLE_FUNCTIONS:
             raise ImportError("role_card.payload.function is not a supported RoleFunction")
         arc = _object(payload["arc"], "role_card.payload.arc")
+        _only_keys(arc, {"start_state", "turning_state", "end_state"}, "role_card.payload.arc")
         for key in ("start_state", "turning_state", "end_state"):
             _string(arc.get(key), f"role_card.payload.arc.{key}", required=True)
         for key in ("epithet", "audio_signature"):
@@ -149,6 +152,7 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
             raise ImportError("five_rungs must contain exactly five objects")
         for i, rung in enumerate(rungs):
             rung = _object(rung, f"five_rungs[{i}]")
+            _only_keys(rung, {"goal", "obstacle", "introduced", "tested"}, f"five_rungs[{i}]")
             for key in ("goal", "obstacle", "introduced", "tested"):
                 _string(rung.get(key), f"five_rungs[{i}].{key}", required=True)
         if "canon_hooks" in payload:
@@ -171,6 +175,14 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
             fair = _object(payload["fair_play"], "fair_play")
             _only_keys(fair, {"max_simultaneous_count", "max_screen_coverage",
                         "min_reaction_window_frames"}, "fair_play")
+            if "max_simultaneous_count" in fair:
+                count = fair["max_simultaneous_count"]
+                if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+                    raise ImportError("fair_play.max_simultaneous_count must be a positive integer")
+            if "min_reaction_window_frames" in fair:
+                frames = fair["min_reaction_window_frames"]
+                if isinstance(frames, bool) or not isinstance(frames, int) or frames < 1:
+                    raise ImportError("fair_play.min_reaction_window_frames must be a positive integer")
             if "max_screen_coverage" in fair:
                 coverage = fair["max_screen_coverage"]
                 if isinstance(coverage, bool) or not isinstance(coverage, (int, float)) or not 0 <= coverage <= 0.4:
