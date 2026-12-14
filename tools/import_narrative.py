@@ -102,11 +102,13 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
                     "relationships", "visual_signature", "audio_signature", "canon_locks",
                     "contradiction_log"}, "role_card.payload")
         required = ("id", "name", "function", "want", "need", "wound", "lie", "verb",
-                    "cost", "arc", "mechanical_expression")
+                    "cost", "mechanical_expression")
         for key in required:
             if key not in payload:
                 raise ImportError(f"role_card.payload missing {key}")
             _string(payload[key], f"role_card.payload.{key}", required=True)
+        if "arc" not in payload:
+            raise ImportError("role_card.payload missing arc")
         if payload["function"] not in ROLE_FUNCTIONS:
             raise ImportError("role_card.payload.function is not a supported RoleFunction")
         arc = _object(payload["arc"], "role_card.payload.arc")
