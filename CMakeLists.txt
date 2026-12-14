@@ -31,6 +31,16 @@ if(NARRATIVE_BUILD_CLI)
     add_executable(narrative-cli src/main.cpp)
     target_link_libraries(narrative-cli PRIVATE narrative)
     target_compile_options(narrative-cli PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
+    set(NARRATIVE_IMPORTED_SOURCE "" CACHE FILEPATH
+        "Generated C++ translation unit from an approved Narrative Interchange artifact")
+    if(NARRATIVE_IMPORTED_SOURCE)
+        if(NOT IS_ABSOLUTE "${NARRATIVE_IMPORTED_SOURCE}" OR NOT EXISTS "${NARRATIVE_IMPORTED_SOURCE}")
+            message(FATAL_ERROR "NARRATIVE_IMPORTED_SOURCE must be an existing absolute file path")
+        endif()
+        target_sources(narrative-cli PRIVATE "${NARRATIVE_IMPORTED_SOURCE}")
+        target_compile_definitions(narrative-cli PRIVATE NARRATIVE_HAS_IMPORTED_CARDS=1)
+    endif()
 endif()
 
 if(NARRATIVE_BUILD_TESTS)

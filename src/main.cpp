@@ -3,8 +3,20 @@
 
 #include <iostream>
 #include <string>
+#include <string_view>
+#include <utility>
 
 using namespace narrative;
+
+#ifdef NARRATIVE_HAS_IMPORTED_CARDS
+namespace narrative_generated {
+const char* artifact_id() noexcept;
+const char* artifact_title() noexcept;
+const char* source_sha256() noexcept;
+const char* approved_by() noexcept;
+void add_to(narrative::NarrativeEngine& engine);
+}
+#endif
 
 // ---------------------------------------------------------------------------
 // Hard-coded skeleton for Title #10 “The Overhead” so the CLI is demonstrable
@@ -132,7 +144,31 @@ static PlotCard make_overhead_plot() {
     return p;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--list-imported") {
+#ifdef NARRATIVE_HAS_IMPORTED_CARDS
+        CanonLedger imported_ledger;
+        NarrativeEngine imported_engine(std::move(imported_ledger));
+        narrative_generated::add_to(imported_engine);
+        std::cout << "=== Imported narrative artifact ===\n";
+        std::cout << "  id: " << narrative_generated::artifact_id() << "\n";
+        std::cout << "  title: " << narrative_generated::artifact_title() << "\n";
+        std::cout << "  source sha256: " << narrative_generated::source_sha256() << "\n";
+        std::cout << "  approved by: " << narrative_generated::approved_by() << "\n";
+        std::cout << "  roles: " << imported_engine.roles().size() << "\n";
+        std::cout << "  enemies: " << imported_engine.enemies().size() << "\n";
+        std::cout << "  plot: " << (imported_engine.plot() ? "present" : "absent") << "\n";
+        return 0;
+#else
+        std::cerr << "--list-imported requires NARRATIVE_IMPORTED_SOURCE at CMake configure time\n";
+        return 2;
+#endif
+    }
+    if (argc != 1) {
+        std::cerr << "usage: narrative-cli [--list-imported]\n";
+        return 64;
+    }
+
     CanonLedger ledger;
     // In a real run we would load canon/WORLD_BIBLE.md
     ledger.established = {

@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "bwh.plot.fixture",
+  "title": "Plot fixture",
+  "source": {
+    "repository": "ljrseals-dev/Script-Writer",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "path": "fixtures/card.json",
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "review": {
+    "status": "draft"
+  },
+  "artifact_type": "plot_card",
+  "payload": {
+    "title": "The Ashen Road",
+    "logline": "A guardian must choose what to preserve.",
+    "tone_adjectives": [
+      "solemn",
+      "mythic",
+      "resolute"
+    ],
+    "forbidden_tone": "flippant",
+    "five_rungs": [
+      {
+        "goal": "Find the shrine.",
+        "obstacle": "A sealed gate.",
+        "introduced": "The gate's sigil.",
+        "tested": "The sigil's rule."
+      },
+      {
+        "goal": "Cross the valley.",
+        "obstacle": "A patrol.",
+        "introduced": "Patrol signals.",
+        "tested": "Signal timing."
+      },
+      {
+        "goal": "Reach the bridge.",
+        "obstacle": "A broken span.",
+        "introduced": "Anchor points.",
+        "tested": "Traversal under pressure."
+      },
+      {
+        "goal": "Confront the keeper.",
+        "obstacle": "A moral bargain.",
+        "introduced": "The keeper's cost.",
+        "tested": "The protagonist's vow."
+      },
+      {
+        "goal": "Choose the road.",
+        "obstacle": "A lasting sacrifice.",
+        "introduced": "The two outcomes.",
+        "tested": "The accepted consequence."
+      }
+    ],
+    "loop_rule": "Observe, learn, commit.",
+    "setpiece_ladder": [
+      "Gate",
+      "Valley",
+      "Bridge",
+      "Shrine",
+      "Crossroads"
+    ],
+    "revelation_schedule": "Reveal the cost before the final choice.",
+    "themes": [
+      "What is owed?",
+      "What must endure?"
+    ],
+    "ending_contract": "The choice permanently changes the route."
+  }
+}

@@ -1,0 +1,72 @@
+name: Narrative importer tests
+
+on:
+  pull_request:
+    paths:
+      - "tools/import_narrative.py"
+      - "tests/test_import_narrative.py"
+      - "include/narrative/**"
+      - "tests/fixtures/narrative-interchange/**"
+      - ".github/workflows/narrative-import.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/import_narrative.py"
+      - "tests/test_import_narrative.py"
+      - "include/narrative/**"
+      - "tests/fixtures/narrative-interchange/**"
+      - ".github/workflows/narrative-import.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run importer unit tests
+        run: python -m unittest discover -s tests -p "test_import_narrative.py" -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Checkout Script-Writer exporter branch
+        uses: actions/checkout@v4
+        with:
+          repository: ljrseals-dev/Script-Writer
+          ref: integration/battlefield-holy-war-export-v1
+          path: Script-Writer
+      - name: Export an explicitly approved Script-Writer fixture
+        working-directory: Script-Writer
+        run: |
+          python -m muse_gm.narrative_interchange \
+            --session tests/fixtures/narrative-interchange/approved-session.json \
+            --payload tests/fixtures/narrative-interchange/role-card.json \
+            --type role_card \
+            --title "CI Protagonist Fixture" \
+            --approved-by "Narrative CI Operator" \
+            --confirm-human-approval \
+            --out "$RUNNER_TEMP/approved-role-envelope.json"
+      - name: Validate actual exported envelope against strict schema
+        run: >-
+          npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false
+          -s schemas/narrative-interchange-v1.strict.schema.json
+          -r schemas/narrative-interchange-v1.schema.json
+          -d "$RUNNER_TEMP/approved-role-envelope.json"
+      - name: Import and compile generated C++ card
+        run: |
+          python tools/import_narrative.py \
+            --input "$RUNNER_TEMP/approved-role-envelope.json" \
+            --source-root Script-Writer \
+            --output "$RUNNER_TEMP/imported_role.cpp"
+      - name: Build Game-Chatbot with imported artifact linked
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DNARRATIVE_IMPORTED_SOURCE="$RUNNER_TEMP/imported_role.cpp"
+          cmake --build build --parallel
+      - name: Confirm CLI loads the imported typed card
+        run: ./build/narrative-cli --list-imported
+      - name: Run Game-Chatbot tests
+        run: ctest --test-dir build --output-on-failure
