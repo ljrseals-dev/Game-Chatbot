@@ -21,21 +21,28 @@
       "then": {
         "properties": {
           "payload": {
-            "properties": {
-              "function": {
-                "enum": [
-                  "Protagonist",
-                  "Antagonist",
-                  "Rival",
-                  "Ally",
-                  "Handler",
-                  "ObstaclePerson",
-                  "WorldVoice"
+            "allOf": [
+              {
+                "$ref": "./narrative-interchange-v1.schema.json#/$defs/role_card"
+              },
+              {
+                "properties": {
+                  "function": {
+                    "enum": [
+                      "Protagonist",
+                      "Antagonist",
+                      "Rival",
+                      "Ally",
+                      "Handler",
+                      "ObstaclePerson",
+                      "WorldVoice"
+                    ]
+                  }
+                },
+                "required": [
+                  "function"
                 ]
               }
-            },
-            "required": [
-              "function"
             ]
           }
         }
@@ -55,11 +62,7 @@
       "then": {
         "properties": {
           "payload": {
-            "required": [
-              "five_rungs",
-              "setpiece_ladder",
-              "themes"
-            ]
+            "$ref": "./narrative-interchange-v1.schema.json#/$defs/plot_card"
           }
         }
       }
@@ -78,12 +81,7 @@
       "then": {
         "properties": {
           "payload": {
-            "required": [
-              "lesson",
-              "telegraph",
-              "counter",
-              "failure_mode"
-            ]
+            "$ref": "./narrative-interchange-v1.schema.json#/$defs/enemy_card"
           }
         }
       }
