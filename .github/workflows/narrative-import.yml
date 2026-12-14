@@ -30,47 +30,27 @@ jobs:
           python-version: "3.12"
       - name: Run importer unit tests
         run: python -m unittest discover -s tests -p "test_import_narrative.py" -v
-      - name: Generate a C++ role card from a committed source blob
-        shell: bash
+      - name: Checkout Script-Writer exporter branch
+        uses: actions/checkout@v4
+        with:
+          repository: ljrseals-dev/Script-Writer
+          ref: integration/battlefield-holy-war-export-v1
+          path: Script-Writer
+      - name: Export an explicitly approved Script-Writer fixture
+        working-directory: Script-Writer
         run: |
-          set -euo pipefail
-          tmp="$(mktemp -d)"
-          mkdir -p "$tmp/source/cards" "$tmp/output"
-          python - "$tmp/source/cards/hero.json" <<'PY'
-          import json, pathlib, sys
-          envelope = json.loads(pathlib.Path("tests/fixtures/narrative-interchange/valid-role.json").read_text())
-          pathlib.Path(sys.argv[1]).write_text(json.dumps(envelope["payload"], ensure_ascii=False, separators=(",", ":")) + "\n")
-          PY
-          git -C "$tmp/source" init -q
-          git -C "$tmp/source" config user.name "Narrative Import CI"
-          git -C "$tmp/source" config user.email "ci@example.invalid"
-          git -C "$tmp/source" add cards/hero.json
-          git -C "$tmp/source" commit -qm "fixture source"
-          commit="$(git -C "$tmp/source" rev-parse HEAD)"
-          digest="$(sha256sum "$tmp/source/cards/hero.json" | cut -d' ' -f1)"
-          python - "$tmp/source/cards/hero.json" "$tmp/envelope.json" "$commit" "$digest" <<'PY'
-          import json, pathlib, sys
-          payload = json.loads(pathlib.Path(sys.argv[1]).read_text())
-          envelope = {
-              "schema_version": "1.0.0",
-              "artifact_id": "ci:role:fixture",
-              "artifact_type": "role_card",
-              "title": "CI Role Fixture",
-              "source": {
-                  "repository": "ljrseals-dev/Script-Writer",
-                  "commit": sys.argv[3],
-                  "path": "cards/hero.json",
-                  "sha256": sys.argv[4]
-              },
-              "review": {
-                  "status": "approved",
-                  "approved_by": "Narrative Import CI",
-                  "approved_at_utc": "2026-12-14T00:00:00Z",
-                  "approval_method": "human_application_action"
-              },
-              "payload": payload
-          }
-          pathlib.Path(sys.argv[2]).write_text(json.dumps(envelope))
-          PY
-          python tools/import_narrative.py --input "$tmp/envelope.json" --source-root "$tmp/source" --output "$tmp/output/imported_role.cpp"
-          c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -I include -fsyntax-only "$tmp/output/imported_role.cpp"
+          python -m muse_gm.narrative_interchange \
+            --session tests/fixtures/narrative-interchange/approved-session.json \
+            --payload tests/fixtures/narrative-interchange/role-card.json \
+            --type role_card \
+            --title "CI Protagonist Fixture" \
+            --approved-by "Narrative CI Operator" \
+            --confirm-human-approval \
+            --out "$RUNNER_TEMP/approved-role-envelope.json"
+      - name: Import and compile generated C++ card
+        run: |
+          python tools/import_narrative.py \
+            --input "$RUNNER_TEMP/approved-role-envelope.json" \
+            --source-root Script-Writer \
+            --output "$RUNNER_TEMP/imported_role.cpp"
+          c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -I include -fsyntax-only "$RUNNER_TEMP/imported_role.cpp"
