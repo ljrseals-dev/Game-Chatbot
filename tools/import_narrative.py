@@ -7,6 +7,7 @@ emits ordinary C++ initializers; it never fetches content or executes imported d
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import re
@@ -122,6 +123,7 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
             _strings(payload["contradiction_log"], "role_card.payload.contradiction_log")
         if "voice" in payload:
             voice = _object(payload["voice"], "role_card.payload.voice")
+            _only_keys(voice, {"sentence_length_band", "vocabulary_band", "verbal_tic", "never_says"}, "voice")
             for key in ("sentence_length_band", "vocabulary_band", "verbal_tic"):
                 _string(voice.get(key), f"voice.{key}")
             _strings(voice.get("never_says"), "voice.never_says")
@@ -165,6 +167,8 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
                 _strings(payload[key], key)
         if "fair_play" in payload:
             fair = _object(payload["fair_play"], "fair_play")
+            _only_keys(fair, {"max_simultaneous_count", "max_screen_coverage",
+                        "min_reaction_window_frames"}, "fair_play")
             if "max_screen_coverage" in fair:
                 coverage = fair["max_screen_coverage"]
                 if isinstance(coverage, bool) or not isinstance(coverage, (int, float)) or not 0 <= coverage <= 0.4:
@@ -254,6 +258,21 @@ def generate_cpp(envelope: dict[str, Any], source_root: Path) -> str:
         _string(review.get(key), f"review.{key}", required=True)
     if review.get("approval_method") != "human_application_action":
         raise ImportError("approval_method must be human_application_action")
+    try:
+        dt.datetime.fromisoformat(review["approved_at_utc"].replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ImportError("review.approved_at_utc must be an ISO-8601 timestamp") from exc
+    if "review_notes" in review:
+        _string(review["review_notes"], "review.review_notes")
+    if "canon" in envelope:
+        canon = _object(envelope["canon"], "canon")
+        _only_keys(canon, {"locks", "hooks", "proposed_delta",
+                    "established_fact_refs", "open_threads"}, "canon")
+        for key in ("locks", "hooks", "established_fact_refs", "open_threads"):
+            if key in canon:
+                _strings(canon[key], f"canon.{key}")
+        if "proposed_delta" in canon:
+            _string(canon["proposed_delta"], "canon.proposed_delta")
     source = _object(envelope.get("source"), "source")
     _only_keys(source, {"repository", "commit", "path", "sha256", "source_artifact_id"}, "source")
     _verify_source(source, source_root)
