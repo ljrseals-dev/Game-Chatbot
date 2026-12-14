@@ -56,4 +56,6 @@ Every interchange document contains:
 
 ## Validation status
 
-The schema and this contract are being introduced first. No schema-validator dependency is added here. Automated positive/negative fixtures and importer tests are required before N1 can be marked green.
+The base schema is retained for compatibility. Consumers must validate against `schemas/narrative-interchange-v1.strict.schema.json`, which layers on exact envelope-to-payload binding and the C++ `RoleFunction` spellings (`ObstaclePerson`, `WorldVoice`). The base schema alone does not enforce that the envelope discriminator matches the payload type.
+
+Initial fixtures are under `tests/fixtures/narrative-interchange/`: one valid role card, one invalid role-function spelling, and one envelope/payload mismatch. These are test vectors, not evidence that validation has passed. No schema validator has been run in this integration session; automated execution and plot/enemy positive fixtures remain outstanding.
