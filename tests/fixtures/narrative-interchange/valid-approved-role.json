@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "bwh.role.approved.v1",
+  "artifact_type": "role_card",
+  "title": "Protagonist fixture",
+  "source": {
+    "repository": "ljrseals-dev/Script-Writer",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "path": "fixtures/role.json",
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "review": {
+    "status": "approved",
+    "approved_by": "fixture-reviewer",
+    "approved_at_utc": "2026-12-14T10:00:00Z",
+    "approval_method": "human_application_action"
+  },
+  "payload": {
+    "id": "protagonist",
+    "name": "Protagonist",
+    "function": "Protagonist",
+    "want": "Protect the living.",
+    "need": "Accept responsibility.",
+    "wound": "A past failure.",
+    "lie": "Strength means isolation.",
+    "verb": "Protects",
+    "cost": "Trust.",
+    "arc": {
+      "start_state": "Isolated",
+      "turning_state": "Accepts help",
+      "end_state": "Leads with trust"
+    },
+    "mechanical_expression": "Unlocks ally coordination."
+  }
+}
