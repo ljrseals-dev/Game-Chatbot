@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "bwh.role.protagonist.v1",
+  "artifact_type": "role_card",
+  "title": "Protagonist fixture",
+  "source": {
+    "repository": "ljrseals-dev/Script-Writer",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "path": "fixtures/role.json",
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "review": {
+    "status": "draft"
+  },
+  "payload": {
+    "id": "enemy",
+    "name": "Ash Warden",
+    "family": "wraith",
+    "lesson": "Read the tell.",
+    "verb": "Lunges",
+    "telegraph": "Raises arm.",
+    "counter": "Dodge left.",
+    "failure_mode": "Punishes panic."
+  }
+}
