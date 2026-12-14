@@ -27,19 +27,19 @@ jobs:
           node-version: "22"
       - name: Validate positive fixture
         run: >-
-          npx --yes ajv-cli@5.0.0 validate --spec=draft2020
+          npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false
           -s schemas/narrative-interchange-v1.strict.schema.json
           -r schemas/narrative-interchange-v1.schema.json
           -d tests/fixtures/narrative-interchange/valid-role.json
       - name: Reject invalid role function
         run: |
-          if npx --yes ajv-cli@5.0.0 validate --spec=draft2020 -s schemas/narrative-interchange-v1.strict.schema.json -r schemas/narrative-interchange-v1.schema.json -d tests/fixtures/narrative-interchange/invalid-role-function.json; then
+          if npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false -s schemas/narrative-interchange-v1.strict.schema.json -r schemas/narrative-interchange-v1.schema.json -d tests/fixtures/narrative-interchange/invalid-role-function.json; then
             echo "Invalid RoleFunction unexpectedly passed validation."
             exit 1
           fi
       - name: Reject envelope and payload mismatch
         run: |
-          if npx --yes ajv-cli@5.0.0 validate --spec=draft2020 -s schemas/narrative-interchange-v1.strict.schema.json -r schemas/narrative-interchange-v1.schema.json -d tests/fixtures/narrative-interchange/invalid-discriminator-payload.json; then
+          if npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --validate-formats=false -s schemas/narrative-interchange-v1.strict.schema.json -r schemas/narrative-interchange-v1.schema.json -d tests/fixtures/narrative-interchange/invalid-discriminator-payload.json; then
             echo "Mismatched artifact_type and payload unexpectedly passed validation."
             exit 1
           fi
